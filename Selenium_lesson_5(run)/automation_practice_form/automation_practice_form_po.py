@@ -8,6 +8,34 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.common.keys import Keys
 from selenium.webdriver.support import expected_conditions as ec
 
+
+class Calendar:
+    def __init__(self, driver):
+        self.page = driver
+
+        self.CALENDAR_AREA = (By.CSS_SELECTOR, "div[class='react-datepicker__month-container']")
+        self.DAY_OPTION = (By.CSS_SELECTOR,
+                           "div.react-datepicker__day--0{padded_day}:not(.react-datepicker__day--outside-month)")
+        self.YEAR_SELECT = (By.CSS_SELECTOR, "select[class='react-datepicker__year-select']")
+        self.MONTH_SELECT = (By.CSS_SELECTOR, "select[class='react-datepicker__month-select']")
+
+    def select_date(self, day: int, month: int, year: int):
+        self.page.click_element(self.YEAR_SELECT)
+        self.page.click_element((By.CSS_SELECTOR, f"option[value='{year}']"))
+
+        self.page.click_element(self.MONTH_SELECT)
+        self.page.click_element((By.CSS_SELECTOR, f"option[value='{month - 1}']"))
+
+        self.page.click_element((By.CSS_SELECTOR, f"span[data-day='{day}']"))
+
+    @staticmethod
+    def format_to_site_date(day: int, month: int, year: int) -> str:
+        """Конвертирует числовую дату в формат отображения в форме результатов (например: '11 Jul 2008')"""
+        date_object = datetime.date(year, month, day)
+        month_name = date_object.strftime("%b")
+        return f"{day} {month_name} {year}"
+
+
 class AutomationPracticeFormPO:
     def __init__(self, url):
         self.url = url
@@ -57,7 +85,8 @@ class AutomationPracticeFormPO:
         user_number_field.send_keys(user_number)
 
     def _select_gender(self, gender):
-        gender_radio_button = self.driver.find_element(By.XPATH, f"//div[@id='genterWrapper']//input[@value='{gender}']")
+        gender_radio_button = self.driver.find_element(By.XPATH,
+                                                       f"//div[@id='genterWrapper']//input[@value='{gender}']")
         gender_radio_button.click()
 
     # TODO: Move code to Calendar Page Element
@@ -80,13 +109,13 @@ class AutomationPracticeFormPO:
     def _select_hobbies(self, *hobbies):
         try:
             for hobby in hobbies[0]:
-                hobby_check_box = self.driver.find_element(By.XPATH, f"//div[@id='hobbiesWrapper']//input[@value='{hobby}']")
+                hobby_check_box = self.driver.find_element(By.XPATH,
+                                                           f"//div[@id='hobbiesWrapper']//input[@value='{hobby}']")
                 hobby_check_box.click()
         except NoSuchElementException as ex:
             print(ex)
         except InvalidSelectorException as ex:
             print(ex)
-
 
     def _fill_current_address(self, current_address):
         current_address_field = self.driver.find_element(*self.CURRENT_ADDRESS_FIELD)
@@ -94,7 +123,8 @@ class AutomationPracticeFormPO:
 
     def _select_state(self, state):
         self.driver.find_element(*self.STATE_INPUT).click()
-        state_dropdown = self.wait.until(ec.element_to_be_clickable((By.XPATH, f"//div[@class='state-city-option'][text()='{state}']")))
+        state_dropdown = self.wait.until(
+            ec.element_to_be_clickable((By.XPATH, f"//div[@class='state-city-option'][text()='{state}']")))
         state_dropdown.click()
 
     def _select_city(self, city):
@@ -108,7 +138,8 @@ class AutomationPracticeFormPO:
         self.driver.execute_script("arguments[0].scrollIntoView();", submit_button)
         submit_button.click()
 
-    def fill_in_form(self, file_name=None, first_name=None, last_name=None, email=None, gender=None, user_number=None, birth_day=None, subjects=None, hobbies=None, current_address=None, state=None, city=None):
+    def fill_in_form(self, file_name=None, first_name=None, last_name=None, email=None, gender=None, user_number=None,
+                     birth_day=None, subjects=None, hobbies=None, current_address=None, state=None, city=None):
         practice_form_title = self.driver.find_element(*self.PRACTICE_FORM_TITLE)
         assert practice_form_title.text == "Practice Form", "Заголовок страницы не совпадает"
 
@@ -128,7 +159,8 @@ class AutomationPracticeFormPO:
         self._click_submit_button()
 
     # TODO: со временем вынести в тесты или создать несколько разных методов assert под нужды разных тестов
-    def assert_form(self, file_name=None, first_name=None, last_name=None, email=None, gender=None, user_number=None, birth_day=None, subjects=None, hobbies=None, current_address=None, state=None, city=None):
+    def assert_form(self, file_name=None, first_name=None, last_name=None, email=None, gender=None, user_number=None,
+                    birth_day=None, subjects=None, hobbies=None, current_address=None, state=None, city=None):
         result_form = self.wait.until(ec.visibility_of_element_located(self.RESULT_FORM))
         assert result_form.is_displayed(), "Таблица с данным не отобразилась"
 
@@ -142,7 +174,7 @@ class AutomationPracticeFormPO:
             "Date of Birth": birth_day,
             "Subjects": subjects,
             "Hobbies": hobbies,
-            "Picture": "test_file.jpg", #file_name,
+            "Picture": "test_file.jpg",  # file_name,
             "Address": current_address,
             "State and City": f"{state} {city}"
         }
