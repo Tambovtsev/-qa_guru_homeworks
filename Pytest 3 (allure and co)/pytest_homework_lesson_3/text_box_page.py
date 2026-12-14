@@ -1,3 +1,4 @@
+import allure
 from selenium.webdriver.common.by import By
 
 
@@ -21,10 +22,12 @@ class TextBoxPage:
     def __init__(self, driver):
         self.driver = driver
 
+    @allure.step("Открыть страницу формы Text Box")
     def open(self):
         self.driver.get(self.URL)
         return self  # Fluent Interface
 
+    @allure.step("Заполнить поля формы")
     def fill_form(self, name=None, email=None, cur_addr=None, perm_addr=None):
         if name is not None:
             full_name_field = self.driver.find_element(*self.FULL_NAME)
@@ -38,6 +41,7 @@ class TextBoxPage:
             self.driver.find_element(*self.PERMANENT_ADDRESS).send_keys(perm_addr)
         return self  # Fluent Interface
 
+    @allure.step("Нажать кнопку Submit")
     def submit(self):
         # Прокрутка до кнопки и клик через JS, если перекрыта футером
         button = self.driver.find_element(*self.SUBMIT_BUTTON)
@@ -45,6 +49,7 @@ class TextBoxPage:
         button.click()
         return self  # Fluent Interface
 
+    @allure.step("Получить данные из блока результата")
     def get_output_data(self):
         # Возвращает текст из блока вывода, если он появился
         if not self.driver.find_element(*self.OUTPUT_BOX).is_displayed():
@@ -79,6 +84,7 @@ class TextBoxPage:
             "perm_addr": perm_addr,
         }
 
+    @allure.step("Проверить, что поле email подсвечено ошибкой")
     def is_email_error_present(self):
         # Проверяем наличие класса ошибки у поля Email
         field_class = self.driver.find_element(*self.EMAIL).get_attribute("class") or ""

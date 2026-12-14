@@ -1,6 +1,7 @@
 import os
 import time
 
+import allure
 import pytest
 from selenium import webdriver
 
@@ -171,10 +172,23 @@ def pytest_runtest_makereport(item, call):
         driver = item.funcargs.get("driver")
         if driver is not None:
             try:
-                print(f"URL страницы при падении: {driver.current_url}")
-                print(f"Заголовок страницы при падении: {driver.title}")
+                allure.attach(
+                    driver.get_screenshot_as_png(),
+                    name="Скриншот при падении",
+                    attachment_type=allure.attachment_type.PNG,
+                )
+                allure.attach(
+                    driver.page_source,
+                    name="HTML страницы при падении",
+                    attachment_type=allure.attachment_type.HTML,
+                )
+                allure.attach(
+                    f"URL: {driver.current_url}\nTitle: {driver.title}",
+                    name="Страница при падении",
+                    attachment_type=allure.attachment_type.TEXT,
+                )
             except Exception as error:
-                print(f"Не удалось получить данные страницы: {error}")
+                print(f"Не удалось прикрепить артефакты падения: {error}")
 
 
 @pytest.fixture(scope="function", autouse=True)
